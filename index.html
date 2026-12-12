@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCG Card Shop Simulator: Unlock Level &amp; License Fee Reference</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="number"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 200px;
+  }
+  .level-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .level-row > div:first-child {
+    flex: 0 0 160px;
+  }
+  .level-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 0.95rem;
+    margin-top: 16px;
+  }
+  .level-summary strong {
+    color: var(--accent);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  td.num, th.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TCG Card Shop Simulator: Unlock Level &amp; License Fee Reference</h1>
+  <p class="sub">Every card pack, card accessory, figure, and plushie with its unlock level, license fee, and order sizes. Filter the table, or enter your shop level below to see what you can unlock now and what it still costs.</p>
+
+  <div class="panel">
+    <h2>What's unlocked at my level</h2>
+    <div class="level-row">
+      <div>
+        <label for="shop-level">Shop level</label>
+        <input type="number" id="shop-level" min="1" max="100" value="1">
+      </div>
+    </div>
+    <div class="level-summary">
+      <div>Unlocked now: <strong id="unlocked-count">0</strong> / <span id="total-count">0</span></div>
+      <div>Total license fees paid so far: <strong id="fees-paid">$0</strong></div>
+      <div>Still locked above this level: <strong id="locked-count">0</strong></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="controls">
+      <div>
+        <label for="category-filter">Category</label>
+        <select id="category-filter">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <div>
+        <label for="set-filter">Set / group</label>
+        <select id="set-filter">
+          <option value="">All sets/groups</option>
+        </select>
+      </div>
+      <div>
+        <label for="level-min">Min unlock level</label>
+        <input type="number" id="level-min" min="1" max="100">
+      </div>
+      <div>
+        <label for="level-max">Max unlock level</label>
+        <input type="number" id="level-max" min="1" max="100">
+      </div>
+      <div>
+        <label for="text-filter">Search name</label>
+        <input type="text" id="text-filter" placeholder="e.g. sleeves, plushie, booster box">
+      </div>
+    </div>
+    <table id="product-table">
+      <thead>
+        <tr>
+          <th data-key="name">Name<span class="arrow"></span></th>
+          <th data-key="category">Category<span class="arrow"></span></th>
+          <th data-key="set">Set/Group<span class="arrow"></span></th>
+          <th data-key="product_type">Type<span class="arrow"></span></th>
+          <th class="num" data-key="unlock_level">Unlock Lv.<span class="arrow"></span></th>
+          <th class="num" data-key="license_fee">License Fee<span class="arrow"></span></th>
+          <th data-key="order_sizes_text">Order Sizes</th>
+        </tr>
+      </thead>
+      <tbody id="product-tbody"></tbody>
+    </table>
+    <div id="empty-msg" class="empty" style="display:none;">No products match this filter.</div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com wiki pages for TCG Card Shop Simulator -- card-packs, card-accessories, figures-and-plushies (https://bloxodes.com/wiki/tcg-card-shop-simulator/). Fetched 2026-12-11, pages last updated November 1, 2026.</p>
+    <p>93 products parsed: 25 card packs, 47 card accessories, 21 figures/plushies. Single source; verify in game. Unofficial fan tool, not affiliated with the game's developer or publisher.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var tbody = document.getElementById("product-tbody");
+  var emptyMsg = document.getElementById("empty-msg");
+  var categoryFilter = document.getElementById("category-filter");
+  var setFilter = document.getElementById("set-filter");
+  var levelMin = document.getElementById("level-min");
+  var levelMax = document.getElementById("level-max");
+  var textFilter = document.getElementById("text-filter");
+  var headers = document.querySelectorAll("#product-table th[data-key]");
+  var totalCountEl = document.getElementById("total-count");
+  var unlockedCountEl = document.getElementById("unlocked-count");
+  var lockedCountEl = document.getElementById("locked-count");
+  var feesPaidEl = document.getElementById("fees-paid");
+  var shopLevelInput = document.getElementById("shop-level");
+
+  var sortKey = "unlock_level";
+  var sortDir = 1;
+
+  var categories = [];
+  PRODUCTS.forEach(function (p) {
+    if (categories.indexOf(p.category) === -1) categories.push(p.category);
+  });
+  categories.forEach(function (c) {
+    var opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    categoryFilter.appendChild(opt);
+  });
+
+  function refreshSetOptions() {
+    var cat = categoryFilter.value;
+    var sets = [];
+    PRODUCTS.forEach(function (p) {
+      if ((cat === "" || p.category === cat) && p.set && sets.indexOf(p.set) === -1) {
+        sets.push(p.set);
+      }
+    });
+    var current = setFilter.value;
+    setFilter.innerHTML = "";
+    var optAll = document.createElement("option");
+    optAll.value = "";
+    optAll.textContent = "All sets/groups";
+    setFilter.appendChild(optAll);
+    sets.forEach(function (s) {
+      var opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      setFilter.appendChild(opt);
+    });
+    if (sets.indexOf(current) !== -1) setFilter.value = current;
+  }
+  refreshSetOptions();
+
+  totalCountEl.textContent = PRODUCTS.length;
+
+  function currentRows() {
+    var cat = categoryFilter.value;
+    var set = setFilter.value;
+    var min = levelMin.value === "" ? null : parseInt(levelMin.value, 10);
+    var max = levelMax.value === "" ? null : parseInt(levelMax.value, 10);
+    var text = textFilter.value.trim().toLowerCase();
+    var rows = PRODUCTS.filter(function (p) {
+      var catOk = cat === "" || p.category === cat;
+      var setOk = set === "" || p.set === set;
+      var minOk = min === null || (p.unlock_level !== null && p.unlock_level >= min);
+      var maxOk = max === null || (p.unlock_level !== null && p.unlock_level <= max);
+      var textOk = text.length === 0 || p.name.toLowerCase().indexOf(text) !== -1;
+      return catOk && setOk && minOk && maxOk && textOk;
+    });
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      if (av === null || av === undefined) av = sortDir === 1 ? Infinity : -Infinity;
+      if (bv === null || bv === undefined) bv = sortDir === 1 ? Infinity : -Infinity;
+      if (typeof av === "string") {
+        return sortDir * av.localeCompare(bv);
+      }
+      return sortDir * (av - bv);
+    });
+    return rows;
+  }
+
+  function render() {
+    var rows = currentRows();
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      emptyMsg.style.display = "block";
+    } else {
+      emptyMsg.style.display = "none";
+    }
+
+    rows.forEach(function (p) {
+      var tr = document.createElement("tr");
+
+      var tdName = document.createElement("td");
+      tdName.textContent = p.name;
+      tr.appendChild(tdName);
+
+      var tdCat = document.createElement("td");
+      tdCat.textContent = p.category;
+      tr.appendChild(tdCat);
+
+      var tdSet = document.createElement("td");
+      tdSet.textContent = p.set || "--";
+      tr.appendChild(tdSet);
+
+      var tdType = document.createElement("td");
+      tdType.textContent = p.product_type || "--";
+      tr.appendChild(tdType);
+
+      var tdLevel = document.createElement("td");
+      tdLevel.className = "num";
+      tdLevel.textContent = p.unlock_level !== null ? "Lv. " + p.unlock_level : "--";
+      tr.appendChild(tdLevel);
+
+      var tdFee = document.createElement("td");
+      tdFee.className = "num";
+      tdFee.textContent = p.license_fee === 0 ? "Free" : (p.license_fee !== null ? "$" + p.license_fee.toLocaleString() : "--");
+      tr.appendChild(tdFee);
+
+      var tdOrder = document.createElement("td");
+      tdOrder.textContent = p.order_sizes_text || "--";
+      tr.appendChild(tdOrder);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateLevelSummary() {
+    var level = parseInt(shopLevelInput.value, 10);
+    if (isNaN(level) || level < 1) level = 1;
+    var unlocked = 0;
+    var locked = 0;
+    var feesPaid = 0;
+    PRODUCTS.forEach(function (p) {
+      if (p.unlock_level !== null && p.unlock_level <= level) {
+        unlocked++;
+        if (p.license_fee !== null) feesPaid += p.license_fee;
+      } else {
+        locked++;
+      }
+    });
+    unlockedCountEl.textContent = unlocked;
+    lockedCountEl.textContent = locked;
+    feesPaidEl.textContent = "$" + feesPaid.toLocaleString();
+  }
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = key === "name" || key === "category" || key === "set" || key === "product_type" || key === "order_sizes_text" ? 1 : -1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      render();
+    });
+  });
+
+  categoryFilter.addEventListener("change", function () {
+    refreshSetOptions();
+    render();
+  });
+  setFilter.addEventListener("change", render);
+  levelMin.addEventListener("input", render);
+  levelMax.addEventListener("input", render);
+  textFilter.addEventListener("input", render);
+  shopLevelInput.addEventListener("input", updateLevelSummary);
+
+  render();
+  updateLevelSummary();
+})();
+</script>
+</body>
+</html>
